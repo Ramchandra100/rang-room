@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rang Room: play cards with friends</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:15px system-ui,sans-serif;color:#f7f1e5;min-height:100dvh;background:radial-gradient(ellipse at 50% 30%,#2f3b35,#0f1512 80%);padding:12px 8px calc(12px + env(safe-area-inset-bottom));overflow-x:hidden}
+main{max-width:960px;margin:auto}
+h1{font:700 2.6rem Georgia,serif;color:#f3dfb5}
+input,button{font:inherit;padding:11px 16px;border-radius:999px;border:1px solid #b68d4e;background:#fff8e8;color:#18211d}
+button{background:linear-gradient(#3a493e,#202b25);color:#fff1d5;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+#home{margin-top:12vh;text-align:center}
+#code{text-transform:uppercase;letter-spacing:.3em;width:10ch}
+.big{font:800 1.8rem Georgia,serif;letter-spacing:.25em;color:#f3dfb5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.rim{padding:14px;border-radius:90px;background:url(assets/wood.jpg);box-shadow:0 20px 40px #000a,inset 0 0 0 3px #9c7545,inset 0 0 14px 6px #000a}
+.felt{position:relative;height:min(62dvh,540px);min-height:400px;border-radius:78px;background:linear-gradient(#10463acc,#092e27e6),url(assets/felt.jpg);box-shadow:inset 0 0 60px #04140f,0 0 0 2px #c9a96a}
+.seat{position:absolute;transform:translate(-50%,-50%);width:70px;text-align:center;font-size:12px}
+.seat svg{width:44px;height:44px;border-radius:50%;border:2px solid #dfc17d;box-shadow:0 4px 10px #000a}
+.seat b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat.turn svg{box-shadow:0 0 0 4px #ffd76a,0 0 18px #ffd76a}
+.seat.off{opacity:.45}
+.minis{display:flex;justify-content:center;height:24px}
+.minis i{width:16px;height:24px;margin-left:-9px;border-radius:3px}
+.minis i:first-child{margin:0}
+.back,.minis i{background:repeating-linear-gradient(45deg,#193e55 0 4px,#d4b875 4px 6px);border:2px solid #fff0d0}
+#table{position:absolute;left:0;right:0;top:56%;gap:22px}
+.card{width:64px;height:96px;flex:none;padding:0;border-radius:9px;border:3px solid #fff8e8;position:relative;box-shadow:0 6px 12px #0009}
+.card span{position:absolute;inset:14px 7px;border-radius:6px;background:#fff8e8;display:grid;place-items:center;font:800 25px Georgia,serif}
+.card small{position:absolute;left:3px;top:0;font-size:10px;color:#fff}
+.card small+small{left:auto;top:auto;right:3px;bottom:0}
+.r{background:#b92f3f;color:#b92f3f}.y{background:#9a6a00;color:#8a5e00}.g{background:#1d7a55;color:#1d7a55}.b{background:#2760b0;color:#2760b0}.w{background:#191919;color:#191919}
+.card:disabled{opacity:1}
+#draw{color:#fff1d5;font:800 13px Georgia}
+#draw:disabled{opacity:.75}
+#draw span{background:#193e55e6}
+#status{position:absolute;left:8%;right:8%;bottom:14px;text-align:center;color:#f3dfb5}
+#hand{display:flex;overflow-x:auto;padding:34px 24px 14px;min-height:148px}
+#hand .card{transform-origin:50% 120%;transition:transform .2s}
+#hand .card:first-child{margin-left:auto!important}
+#hand .card:last-child{margin-right:auto}
+#hand .card:disabled{filter:brightness(.6)}
+.in{animation:in .45s both}
+@keyframes in{from{opacity:0;translate:0 -160px;scale:.6}}
+dialog{margin:auto;border:0;border-radius:18px;padding:20px;background:#fff8e8;color:#18211d}
+dialog button{color:#fff}
+#msg{min-height:1.4em;color:#ffd9a0;text-align:center;margin-top:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="home" class="row">
+    <h1 style="width:100%">Rang Room</h1>
+    <input id="name" placeholder="Your name" maxlength="14">
+    <button id="create">Create room</button>
+    <span style="width:100%">or join a friend</span>
+    <input id="code" placeholder="ABCD" maxlength="4" autocapitalize="characters" autocomplete="off">
+    <button id="join">Join room</button>
+  </section>
+  <section id="room" hidden>
+    <div class="top">
+      <div>Room <span class="big" id="roomCode"></span></div>
+      <div class="row"><button id="sound">Sound on</button><button id="leave">Leave</button></div>
+    </div>
+    <div class="rim"><div class="felt">
+      <div id="players"></div>
+      <div class="row" id="table"></div>
+      <p id="status"></p>
+    </div></div>
+    <div class="row" style="margin-top:10px">
+      <button id="start">Start game</button>
+      <div class="row" id="game">
+        <button id="pass">Pass</button>
+        <button id="last">Last card!</button>
+        <button id="catch">Catch</button>
+        <button id="skipAway">Skip offline player</button>
+      </div>
+    </div>
+    <div id="hand"></div>
+  </section>
+  <p id="msg" role="status"></p>
+</main>
+<dialog id="pick"><p style="margin-bottom:10px">Choose a colour</p>
+  <form method="dialog" class="row">
+    <button class="r" value="r">Red</button><button class="y" value="y">Yellow</button>
+    <button class="g" value="g">Green</button><button class="b" value="b">Blue</button>
+  </form>
+</dialog>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const socket = io();
+const NAMES = { r: 'Red', y: 'Yellow', g: 'Green', b: 'Blue', w: 'Any' };
+const MARK = { r: '●', y: '▲', g: '■', b: '◆', w: '★' };
+const LABEL = { skip: '⊘', rev: '⇄', wild: '★' };
+let wildId = null;
+const saved = () => { try { return JSON.parse(sessionStorage.getItem('rang')); } catch { return null; } };
+const show = inRoom => { $('home').hidden = inRoom; $('room').hidden = !inRoom; };
+
+let prev = null, muted = false;
+function play(n) { if (!muted) new Audio(`assets/${n}.ogg`).play().catch(() => {}); }
+const SKIN = ['#f1c27d','#c68642','#8d5524','#ffdbac','#e0ac69','#a9704c','#f5cda0','#7a4a2b'];
+const BG = ['#b92f3f','#2760b0','#1d7a55','#9a6a00','#6b3fa0','#0f7c8a','#a8481f','#4a5568'];
+const HAIR = ['#2b1b10','#111','#5a3418','#c9a15a','#777','#3b2417','#8b2f1a','#1c1c2e'];
+const avatar = i => `<svg viewBox="0 0 44 44"><rect width="44" height="44" fill="${BG[i]}"/><path d="M7 44q2-13 15-13t15 13" fill="#f3dfb5"/><circle cx="22" cy="20" r="11" fill="${SKIN[i]}"/><path d="M11 ${i % 2 ? 24 : 18}Q9 5 22 6T33 ${i % 2 ? 24 : 18}Q27 9 11 18Z" fill="${HAIR[i]}"/><circle cx="18" cy="21" r="1.4"/><circle cx="26" cy="21" r="1.4"/><path d="M18 26q4 3 8 0" fill="none" stroke="#3a1d14" stroke-width="1.5"/></svg>`;
+
+function card(c, color) {
+  const b = document.createElement('button'), k = color || c.c;
+  b.className = 'card ' + k;
+  const v = LABEL[c.v] || c.v;
+  b.innerHTML = `<small>${MARK[k]}</small><span>${v}</span><small>${MARK[k]}</small>`;
+  b.setAttribute('aria-label', `${NAMES[c.c]} ${c.v}`);
+  return b;
+}
+socket.on('connect', () => { if (saved()) socket.emit('rejoin', saved()); });
+socket.on('joined', d => { sessionStorage.setItem('rang', JSON.stringify(d)); $('msg').textContent = ''; prev = null; });
+socket.on('gone', () => { sessionStorage.removeItem('rang'); show(false); $('msg').textContent = 'That room has closed.'; });
+socket.on('oops', m => $('msg').textContent = m);
+socket.on('state', s => {
+  show(true);
+  const playing = s.status === 'play', mine = playing && s.turn === s.me, n = s.players.length;
+  const began = playing && prev && prev.status !== 'play';
+  const newTop = playing && prev?.status === 'play' && prev.top.id !== s.top.id;
+  if (began) play('shuffle');
+  else if (newTop || (s.status === 'over' && prev?.status === 'play')) play('play');
+  else if (playing && prev && s.players.some((p, i) => p.cards > (prev.players[i]?.cards ?? 99))) play('deal');
+  if (mine && prev && prev.turn !== s.me) navigator.vibrate?.(120);
+  $('roomCode').textContent = s.code;
+  // You sit at the bottom; others go left to right across the top, in turn order.
+  $('players').replaceChildren(...s.players.map((_, k) => {
+    const i = (s.me + k) % n, p = s.players[i], d = document.createElement('div');
+    const t = n === 2 ? .5 : (k - 1) / (n - 2);
+    d.className = 'seat' + (playing && i === s.turn ? ' turn' : '') + (p.online ? '' : ' off');
+    d.style.left = (k ? 50 - 39 * Math.cos(Math.PI * t) : 50) + '%';
+    d.style.top = (k ? 36 - 25 * Math.sin(Math.PI * t) : 81) + '%';
+    d.innerHTML = avatar(i) + '<b></b>' + (k && playing ? `<div class="minis">${'<i></i>'.repeat(Math.min(p.cards, 6))}</div>${p.cards} cards` : '');
+    d.querySelector('b').textContent = k ? p.name : 'You';
+    return d;
+  }));
+  $('status').textContent = s.status === 'lobby' ? `Share the code. ${n}/8 players here.`
+    : s.status === 'over' ? `${s.winner} wins!`
+    : `${mine ? 'Your turn' : s.players[s.turn].name + '’s turn'} · ${NAMES[s.color]} · ${s.log}`;
+  $('start').hidden = !s.host || playing;
+  $('start').textContent = s.status === 'over' ? 'Play again' : 'Start game';
+  $('game').hidden = $('table').hidden = !playing;
+  if (!mine && $('pick').open) $('pick').close('');
+  if (!playing) { $('hand').replaceChildren(); prev = s; return; }
+  const deck = document.createElement('button');
+  deck.id = 'draw'; deck.className = 'card back'; deck.innerHTML = '<span>Draw</span>';
+  deck.disabled = !mine || s.drawn !== null;
+  deck.onclick = () => socket.emit('draw');
+  const t = card(s.top, s.color);
+  if (newTop) t.classList.add('in');
+  $('table').replaceChildren(deck, t);
+  const had = new Set(began || !prev?.hand ? [] : prev.hand.map(c => c.id)), len = s.hand.length;
+  const step = Math.max(32, Math.min(52, ($('hand').clientWidth - 112) / Math.max(1, len - 1)));
+  $('hand').replaceChildren(...s.hand.map((c, i) => {
+    const b = card(c), off = i - (len - 1) / 2, a = off * Math.min(6, 36 / len);
+    b.disabled = !c.ok;
+    b.style.marginLeft = step - 64 + 'px';
+    b.style.transform = `rotate(${a}deg) translateY(${Math.abs(off * a) * .6 - (c.ok ? 16 : 0)}px)`;
+    if (!had.has(c.id)) { b.classList.add('in'); b.style.animationDelay = (began ? i * .12 : 0) + 's'; }
+    b.onclick = () => {
+      if (c.c !== 'w') return socket.emit('play', { id: c.id });
+      wildId = c.id; $('pick').returnValue = ''; $('pick').showModal();
+    };
+    return b;
+  }));
+  $('pass').hidden = s.drawn === null;
+  const meP = s.players[s.me];
+  $('last').hidden = meP.cards > 2 || meP.said;
+  $('catch').hidden = !s.players.some((p, i) => i !== s.me && p.cards === 1 && !p.said);
+  $('skipAway').hidden = !s.host || s.players[s.turn].online;
+  prev = s;
+});
+$('sound').onclick = () => { muted = !muted; $('sound').textContent = muted ? 'Sound off' : 'Sound on'; };
+$('pick').onclose = () => { if ($('pick').returnValue) socket.emit('play', { id: wildId, color: $('pick').returnValue }); };
+$('create').onclick = () => socket.emit('create', $('name').value);
+$('join').onclick = () => socket.emit('join', { name: $('name').value, code: $('code').value.trim() });
+for (const id of ['start', 'pass', 'last', 'catch', 'skipAway']) $(id).onclick = () => socket.emit(id);
+$('leave').onclick = () => { socket.emit('leave'); sessionStorage.removeItem('rang'); show(false); };
+</script>
+</body>
+</html>
