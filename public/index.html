@@ -6,7 +6,7 @@
 <title>Rang Room: play cards with friends</title>
 <style>
 *{box-sizing:border-box;margin:0}
-body{font:15px system-ui,sans-serif;color:#f7f1e5;min-height:100dvh;background:radial-gradient(ellipse at 50% 30%,#2f3b35,#0f1512 80%);padding:12px 8px calc(12px + env(safe-area-inset-bottom));overflow-x:hidden}
+body{font:15px system-ui,sans-serif;color:#f7f1e5;min-height:100dvh;background:linear-gradient(#0006,#0009),url(assets/room.jpg) center/cover fixed #1a0f08;padding:12px 8px calc(12px + env(safe-area-inset-bottom));overflow-x:hidden}
 main{max-width:960px;margin:auto}
 h1{font:700 2.6rem Georgia,serif;color:#f3dfb5}
 input,button{font:inherit;padding:11px 16px;border-radius:999px;border:1px solid #b68d4e;background:#fff8e8;color:#18211d}
@@ -17,18 +17,18 @@ button:disabled{opacity:.4}
 #code{text-transform:uppercase;letter-spacing:.3em;width:10ch}
 .big{font:800 1.8rem Georgia,serif;letter-spacing:.25em;color:#f3dfb5}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.rim{padding:14px;border-radius:90px;background:url(assets/wood.jpg);box-shadow:0 20px 40px #000a,inset 0 0 0 3px #9c7545,inset 0 0 14px 6px #000a}
-.felt{position:relative;height:min(62dvh,540px);min-height:400px;border-radius:78px;background:linear-gradient(#10463acc,#092e27e6),url(assets/felt.jpg);box-shadow:inset 0 0 60px #04140f,0 0 0 2px #c9a96a}
-.seat{position:absolute;transform:translate(-50%,-50%);width:70px;text-align:center;font-size:12px}
-.seat svg{width:44px;height:44px;border-radius:50%;border:2px solid #dfc17d;box-shadow:0 4px 10px #000a}
+.stage{position:relative;margin:auto;width:min(100%,calc(72dvh*1.849));aspect-ratio:1.849;background:url(assets/table.webp) center/100% 100% no-repeat;filter:drop-shadow(0 22px 24px #000c)}
+@media(max-width:650px){.stage{width:min(100%,calc(70dvh*0.533));aspect-ratio:0.533;background-image:url(assets/table-tall.webp)}#status{position:absolute;left:14%;right:14%;top:64%;text-align:center;color:#fff2cc;text-shadow:0 1px 3px #000}}
+.seat{position:absolute;transform:translate(-50%,-50%);width:70px;text-align:center;font-size:12px;text-shadow:0 1px 3px #000}
+.seat img{width:58px;height:58px;border-radius:50%;box-shadow:0 4px 10px #000a}
 .seat b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seat.turn svg{box-shadow:0 0 0 4px #ffd76a,0 0 18px #ffd76a}
+.seat.turn img{box-shadow:0 0 0 4px #ffd76a,0 0 18px #ffd76a}
 .seat.off{opacity:.45}
 .minis{display:flex;justify-content:center;height:24px}
 .minis i{width:16px;height:24px;margin-left:-9px;border-radius:3px}
 .minis i:first-child{margin:0}
-.back,.minis i{background:repeating-linear-gradient(45deg,#193e55 0 4px,#d4b875 4px 6px);border:2px solid #fff0d0}
-#table{position:absolute;left:0;right:0;top:56%;gap:22px}
+.back,.minis i{background:url(assets/card-back.webp) center/cover;border:0}
+#table{position:absolute;left:0;right:0;top:42%;gap:18px}
 .card{width:64px;height:96px;flex:none;padding:0;border-radius:9px;border:3px solid #fff8e8;position:relative;box-shadow:0 6px 12px #0009}
 .card span{position:absolute;inset:14px 7px;border-radius:6px;background:#fff8e8;display:grid;place-items:center;font:800 25px Georgia,serif}
 .card small{position:absolute;left:3px;top:0;font-size:10px;color:#fff}
@@ -38,7 +38,7 @@ button:disabled{opacity:.4}
 #draw{color:#fff1d5;font:800 13px Georgia}
 #draw:disabled{opacity:.75}
 #draw span{background:#193e55e6}
-#status{position:absolute;left:8%;right:8%;bottom:14px;text-align:center;color:#f3dfb5}
+#status{position:absolute;left:14%;right:14%;top:64%;text-align:center;color:#fff2cc;text-shadow:0 1px 3px #000}
 #hand{display:flex;overflow-x:auto;padding:34px 24px 14px;min-height:148px}
 #hand .card{transform-origin:50% 120%;transition:transform .2s}
 #hand .card:first-child{margin-left:auto!important}
@@ -50,6 +50,8 @@ dialog{margin:auto;border:0;border-radius:18px;padding:20px;background:#fff8e8;c
 dialog button{color:#fff}
 #msg{min-height:1.4em;color:#ffd9a0;text-align:center;margin-top:6px}
 [hidden]{display:none!important}
+.card:not(.back)::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(120deg,#fff6 0 18%,#fff0 45%),url(assets/paper.jpg);mix-blend-mode:multiply;pointer-events:none}
+#draw span{inset:36px 6px;background:#0b1430e6;font-size:13px}
 </style>
 </head>
 <body>
@@ -67,11 +69,11 @@ dialog button{color:#fff}
       <div>Room <span class="big" id="roomCode"></span></div>
       <div class="row"><button id="sound">Sound on</button><button id="leave">Leave</button></div>
     </div>
-    <div class="rim"><div class="felt">
+    <div class="stage">
       <div id="players"></div>
       <div class="row" id="table"></div>
       <p id="status"></p>
-    </div></div>
+    </div>
     <div class="row" style="margin-top:10px">
       <button id="start">Start game</button>
       <div class="row" id="game">
@@ -104,10 +106,7 @@ const show = inRoom => { $('home').hidden = inRoom; $('room').hidden = !inRoom; 
 
 let prev = null, muted = false;
 function play(n) { if (!muted) new Audio(`assets/${n}.ogg`).play().catch(() => {}); }
-const SKIN = ['#f1c27d','#c68642','#8d5524','#ffdbac','#e0ac69','#a9704c','#f5cda0','#7a4a2b'];
-const BG = ['#b92f3f','#2760b0','#1d7a55','#9a6a00','#6b3fa0','#0f7c8a','#a8481f','#4a5568'];
-const HAIR = ['#2b1b10','#111','#5a3418','#c9a15a','#777','#3b2417','#8b2f1a','#1c1c2e'];
-const avatar = i => `<svg viewBox="0 0 44 44"><rect width="44" height="44" fill="${BG[i]}"/><path d="M7 44q2-13 15-13t15 13" fill="#f3dfb5"/><circle cx="22" cy="20" r="11" fill="${SKIN[i]}"/><path d="M11 ${i % 2 ? 24 : 18}Q9 5 22 6T33 ${i % 2 ? 24 : 18}Q27 9 11 18Z" fill="${HAIR[i]}"/><circle cx="18" cy="21" r="1.4"/><circle cx="26" cy="21" r="1.4"/><path d="M18 26q4 3 8 0" fill="none" stroke="#3a1d14" stroke-width="1.5"/></svg>`;
+const avatar = i => `<img src="assets/avatar${i + 1}.webp" alt="">`;
 
 function card(c, color) {
   const b = document.createElement('button'), k = color || c.c;
@@ -126,10 +125,11 @@ socket.on('state', s => {
   const playing = s.status === 'play', mine = playing && s.turn === s.me, n = s.players.length;
   const began = playing && prev && prev.status !== 'play';
   const newTop = playing && prev?.status === 'play' && prev.top.id !== s.top.id;
-  if (began) play('shuffle');
-  else if (newTop || (s.status === 'over' && prev?.status === 'play')) play('play');
+  if (s.status === 'over' && prev?.status === 'play') play('win');
+  else if (began) play('shuffle');
+  else if (newTop) play('play');
   else if (playing && prev && s.players.some((p, i) => p.cards > (prev.players[i]?.cards ?? 99))) play('deal');
-  if (mine && prev && prev.turn !== s.me) navigator.vibrate?.(120);
+  if (mine && prev && prev.turn !== s.me) { navigator.vibrate?.(120); setTimeout(() => play('turn'), 500); }
   $('roomCode').textContent = s.code;
   // You sit at the bottom; others go left to right across the top, in turn order.
   $('players').replaceChildren(...s.players.map((_, k) => {
@@ -137,7 +137,7 @@ socket.on('state', s => {
     const t = n === 2 ? .5 : (k - 1) / (n - 2);
     d.className = 'seat' + (playing && i === s.turn ? ' turn' : '') + (p.online ? '' : ' off');
     d.style.left = (k ? 50 - 39 * Math.cos(Math.PI * t) : 50) + '%';
-    d.style.top = (k ? 36 - 25 * Math.sin(Math.PI * t) : 81) + '%';
+    d.style.top = (k ? 34 - 24 * Math.sin(Math.PI * t) : 85) + '%';
     d.innerHTML = avatar(i) + '<b></b>' + (k && playing ? `<div class="minis">${'<i></i>'.repeat(Math.min(p.cards, 6))}</div>${p.cards} cards` : '');
     d.querySelector('b').textContent = k ? p.name : 'You';
     return d;
